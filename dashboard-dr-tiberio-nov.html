@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dr. Tiberio - Relatorio Meta Ads - Novembro 2026</title>
+<meta name="claude:search" content="Dashboard de metricas Meta Ads do Dr. Tiberio para novembro 2026. Mostra KPIs como gasto, alcance, impressoes, cliques, CPC e CTR com graficos de tendencia diaria e comparativo entre campanhas de trafego e WhatsApp.">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+.viz-root{
+  color-scheme:light;
+  --surface-1:#ffffff;
+  --surface-page:#f9f9f9;
+  --text-primary:#191919;
+  --text-secondary:#666666;
+  --grid:#e7e7e7;
+  --baseline:#c2c2c2;
+  --border:rgba(11,11,11,0.10);
+  --series-1:#257de0;
+  --series-2:#f47230;
+  --series-1-wash:rgba(37,125,224,0.10);
+  --series-2-wash:rgba(244,114,48,0.10);
+  --delta-up:#006c10;
+  --delta-down:#dc3c3d;
+  --status-good:#0aac23;
+  --status-warning:#fbb315;
+  --status-serious:#f18a59;
+  --status-critical:#dc3c3d;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--surface-page);
+  color:var(--text-primary);
+  line-height:1.5;
+}
+@media(prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --surface-1:#191919;
+    --surface-page:#0b0b0b;
+    --text-primary:#efefef;
+    --text-secondary:#9c9c9c;
+    --grid:#303030;
+    --baseline:#474747;
+    --border:rgba(255,255,255,0.10);
+    --series-1:#338ced;
+    --series-2:#e76624;
+    --series-1-wash:rgba(51,140,237,0.10);
+    --series-2-wash:rgba(231,102,36,0.10);
+    --delta-up:#53c556;
+    --delta-down:#ec4647;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  color-scheme:dark;
+  --surface-1:#191919;
+  --surface-page:#0b0b0b;
+  --text-primary:#efefef;
+  --text-secondary:#9c9c9c;
+  --grid:#303030;
+  --baseline:#474747;
+  --border:rgba(255,255,255,0.10);
+  --series-1:#338ced;
+  --series-2:#e76624;
+  --series-1-wash:rgba(51,140,237,0.10);
+  --series-2-wash:rgba(231,102,36,0.10);
+  --delta-up:#53c556;
+  --delta-down:#ec4647;
+}
+body{margin:0;min-height:100vh}
+.dashboard{max-width:1200px;margin:0 auto;padding:24px 20px}
+.header{margin-bottom:28px}
+.header h1{font-size:22px;font-weight:700;letter-spacing:-0.02em}
+.header p{font-size:13px;color:var(--text-secondary);margin-top:4px}
+.theme-toggle{position:absolute;top:16px;right:20px;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--text-secondary);cursor:pointer;font-family:inherit}
+.theme-toggle:hover{color:var(--text-primary)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:28px}
+.stat-tile{background:var(--surface-1);border-radius:12px;padding:16px 18px;border:1px solid var(--border)}
+.stat-tile .label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-secondary)}
+.stat-tile .value{font-size:28px;font-weight:600;margin-top:4px;line-height:1.15}
+.stat-tile .sub{font-size:11px;color:var(--text-secondary);margin-top:4px}
+.campaign-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:28px}
+.camp-card{background:var(--surface-1);border-radius:12px;padding:18px 20px;border:1px solid var(--border)}
+.camp-card .camp-name{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.camp-card .camp-name .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.camp-card .metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.camp-card .metric .m-label{font-size:10px;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-secondary)}
+.camp-card .metric .m-value{font-size:16px;font-weight:600;margin-top:2px}
+.camp-card .metric .m-sub{font-size:10px;color:var(--text-secondary)}
+.chart-section{margin-bottom:28px}
+.chart-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-bottom:12px}
+.chart-card{background:var(--surface-1);border-radius:12px;padding:18px 20px;border:1px solid var(--border);position:relative}
+.chart-card h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.chart-card .chart-sub{font-size:11px;color:var(--text-secondary);margin-bottom:14px}
+.chart-wrap{position:relative;width:100%}
+.chart-wrap canvas{width:100%!important;height:auto!important}
+.legend{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary)}
+.legend-item .swatch{width:16px;height:3px;border-radius:2px}
+.table-toggle{position:absolute;top:16px;right:16px;background:none;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:10px;color:var(--text-secondary);cursor:pointer;font-family:inherit}
+.table-toggle:hover{color:var(--text-primary);border-color:var(--text-secondary)}
+.table-view{display:none;overflow-x:auto;margin-top:12px}
+.table-view.show{display:block}
+.table-view table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.table-view th,.table-view td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--grid)}
+.table-view th{color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.03em;font-size:10px;position:sticky;top:0;background:var(--surface-1)}
+.table-view th:first-child,.table-view td:first-child{text-align:left}
+.table-view tbody tr:hover{background:var(--series-1-wash)}
+.table-view-wrap{max-height:300px;overflow-y:auto}
+.full-table{background:var(--surface-1);border-radius:12px;padding:18px 20px;border:1px solid var(--border);overflow-x:auto}
+.full-table h3{font-size:13px;font-weight:700;margin-bottom:12px}
+.full-table table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.full-table th,.full-table td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid)}
+.full-table th{color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:0.03em;font-size:10px;position:sticky;top:0;background:var(--surface-1)}
+.full-table th:first-child,.full-table td:first-child{text-align:left}
+.full-table tbody tr:hover{background:var(--series-1-wash)}
+.full-table-wrap{max-height:420px;overflow-y:auto}
+.insights{background:var(--surface-1);border-radius:12px;padding:18px 20px;border:1px solid var(--border);margin-bottom:28px}
+.insights h3{font-size:13px;font-weight:700;margin-bottom:10px}
+.insights ul{list-style:none;padding:0}
+.insights li{font-size:12px;color:var(--text-secondary);padding:6px 0;border-bottom:1px solid var(--grid);line-height:1.6}
+.insights li:last-child{border-bottom:none}
+.insights li strong{color:var(--text-primary)}
+.tooltip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;box-shadow:0 4px 12px rgba(0,0,0,0.12);z-index:100;max-width:260px;display:none}
+.tooltip .tt-date{font-weight:600;margin-bottom:6px;color:var(--text-primary)}
+.tooltip .tt-row{display:flex;align-items:center;gap:6px;padding:2px 0}
+.tooltip .tt-key{width:12px;height:2px;border-radius:1px;flex-shrink:0}
+.tooltip .tt-label{color:var(--text-secondary);flex:1}
+.tooltip .tt-val{font-weight:600;color:var(--text-primary)}
+@media(max-width:600px){
+  .dashboard{padding:16px 12px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-row{grid-template-columns:1fr}
+  .campaign-cards{grid-template-columns:1fr}
+  .stat-tile .value{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="viz-root" id="app">
+<div class="dashboard">
+  <button class="theme-toggle" onclick="toggleTheme()">Modo escuro</button>
+  <div class="header">
+    <h1>Dr. Tiberio — Meta Ads</h1>
+    <p>Relatorio de novembro 2026 &middot; 01/11 a 30/11</p>
+  </div>
+
+  <div class="kpi-grid" id="kpis"></div>
+
+  <div class="campaign-cards" id="campCards"></div>
+
+  <div class="insights" id="insights"></div>
+
+  <div class="chart-section">
+    <div class="chart-row">
+      <div class="chart-card">
+        <h3>Gasto diario (R$)</h3>
+        <div class="chart-sub">Total do mes por campanha</div>
+        <div class="legend" id="legend1"></div>
+        <button class="table-toggle" onclick="toggleTable('tbl1')">Tabela</button>
+        <div class="chart-wrap"><canvas id="chart1" height="220"></canvas></div>
+        <div class="table-view" id="tbl1"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Alcance diario</h3>
+        <div class="chart-sub">Pessoas alcancadas por dia</div>
+        <div class="legend" id="legend2"></div>
+        <button class="table-toggle" onclick="toggleTable('tbl2')">Tabela</button>
+        <div class="chart-wrap"><canvas id="chart2" height="220"></canvas></div>
+        <div class="table-view" id="tbl2"></div>
+      </div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <h3>CPC diario (R$)</h3>
+        <div class="chart-sub">Custo por clique no link</div>
+        <div class="legend" id="legend3"></div>
+        <button class="table-toggle" onclick="toggleTable('tbl3')">Tabela</button>
+        <div class="chart-wrap"><canvas id="chart3" height="220"></canvas></div>
+        <div class="table-view" id="tbl3"></div>
+      </div>
+      <div class="chart-card">
+        <h3>CTR diario (%)</h3>
+        <div class="chart-sub">Taxa de cliques no link</div>
+        <div class="legend" id="legend4"></div>
+        <button class="table-toggle" onclick="toggleTable('tbl4')">Tabela</button>
+        <div class="chart-wrap"><canvas id="chart4" height="220"></canvas></div>
+        <div class="table-view" id="tbl4"></div>
+      </div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-card">
+        <h3>CPM diario (R$)</h3>
+        <div class="chart-sub">Custo por mil impressoes</div>
+        <div class="legend" id="legend5"></div>
+        <button class="table-toggle" onclick="toggleTable('tbl5')">Tabela</button>
+        <div class="chart-wrap"><canvas id="chart5" height="220"></canvas></div>
+        <div class="table-view" id="tbl5"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Cliques diarios</h3>
+        <div class="chart-sub">Cliques no link por campanha</div>
+        <div class="legend" id="legend6"></div>
+        <button class="table-toggle" onclick="toggleTable('tbl6')">Tabela</button>
+        <div class="chart-wrap"><canvas id="chart6" height="220"></canvas></div>
+        <div class="table-view" id="tbl6"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-table">
+    <h3>Dados completos — Novembro 2026</h3>
+    <div class="full-table-wrap" id="fullTable"></div>
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+</div>
+
+<script>
+const DATA=[{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1835,"impressions":2019,"frequency":1.1,"results":50,"cost_per_result":0.37,"amount_spent":18.39,"cpm":9.11,"link_clicks":50,"cpc":0.37,"ctr":2.48,"cost_per_msg":0,"day":"2026-11-01"},{"campaign":"[WHATS-ENGJ]-14/12","reach":3523,"impressions":3682,"frequency":1.05,"results":0,"cost_per_result":0,"amount_spent":31.33,"cpm":8.51,"link_clicks":17,"cpc":1.84,"ctr":0.46,"cost_per_msg":3.92,"day":"2026-11-01"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":2595,"impressions":2722,"frequency":1.05,"results":60,"cost_per_result":0.27,"amount_spent":16.02,"cpm":5.89,"link_clicks":60,"cpc":0.27,"ctr":2.2,"cost_per_msg":0,"day":"2026-11-02"},{"campaign":"[WHATS-ENGJ]-14/12","reach":4798,"impressions":5480,"frequency":1.14,"results":0,"cost_per_result":0,"amount_spent":40.18,"cpm":7.33,"link_clicks":16,"cpc":2.51,"ctr":0.29,"cost_per_msg":5.74,"day":"2026-11-02"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1850,"impressions":1969,"frequency":1.06,"results":60,"cost_per_result":0.23,"amount_spent":14.05,"cpm":7.14,"link_clicks":60,"cpc":0.23,"ctr":3.05,"cost_per_msg":0,"day":"2026-11-03"},{"campaign":"[WHATS-ENGJ]-14/12","reach":4635,"impressions":5037,"frequency":1.09,"results":0,"cost_per_result":0,"amount_spent":34.92,"cpm":6.93,"link_clicks":23,"cpc":1.52,"ctr":0.46,"cost_per_msg":2.91,"day":"2026-11-03"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":2329,"impressions":2422,"frequency":1.04,"results":39,"cost_per_result":0.39,"amount_spent":15.37,"cpm":6.35,"link_clicks":39,"cpc":0.39,"ctr":1.61,"cost_per_msg":0,"day":"2026-11-04"},{"campaign":"[WHATS-ENGJ]-14/12","reach":3252,"impressions":3510,"frequency":1.08,"results":0,"cost_per_result":0,"amount_spent":30.3,"cpm":8.63,"link_clicks":15,"cpc":2.02,"ctr":0.43,"cost_per_msg":4.33,"day":"2026-11-04"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1777,"impressions":1937,"frequency":1.09,"results":44,"cost_per_result":0.32,"amount_spent":14.18,"cpm":7.32,"link_clicks":44,"cpc":0.32,"ctr":2.27,"cost_per_msg":0,"day":"2026-11-05"},{"campaign":"[WHATS-ENGJ]-14/12","reach":2836,"impressions":3174,"frequency":1.12,"results":0,"cost_per_result":0,"amount_spent":26.93,"cpm":8.48,"link_clicks":13,"cpc":2.07,"ctr":0.41,"cost_per_msg":6.73,"day":"2026-11-05"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1299,"impressions":1332,"frequency":1.03,"results":38,"cost_per_result":0.28,"amount_spent":10.61,"cpm":7.97,"link_clicks":38,"cpc":0.28,"ctr":2.85,"cost_per_msg":0,"day":"2026-11-06"},{"campaign":"[WHATS-ENGJ]-14/12","reach":2194,"impressions":2403,"frequency":1.1,"results":0,"cost_per_result":0,"amount_spent":21.55,"cpm":8.97,"link_clicks":16,"cpc":1.35,"ctr":0.67,"cost_per_msg":3.59,"day":"2026-11-06"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":2044,"impressions":2120,"frequency":1.04,"results":56,"cost_per_result":0.29,"amount_spent":16.24,"cpm":7.66,"link_clicks":56,"cpc":0.29,"ctr":2.64,"cost_per_msg":0,"day":"2026-11-07"},{"campaign":"[WHATS-ENGJ]-14/12","reach":2451,"impressions":2769,"frequency":1.13,"results":0,"cost_per_result":0,"amount_spent":24.27,"cpm":8.76,"link_clicks":9,"cpc":2.7,"ctr":0.33,"cost_per_msg":8.09,"day":"2026-11-07"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1732,"impressions":1821,"frequency":1.05,"results":37,"cost_per_result":0.47,"amount_spent":17.53,"cpm":9.63,"link_clicks":37,"cpc":0.47,"ctr":2.03,"cost_per_msg":0,"day":"2026-11-08"},{"campaign":"[WHATS-ENGJ]-14/12","reach":2261,"impressions":2423,"frequency":1.07,"results":0,"cost_per_result":0,"amount_spent":26.74,"cpm":11.04,"link_clicks":9,"cpc":2.97,"ctr":0.37,"cost_per_msg":8.91,"day":"2026-11-08"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1811,"impressions":1866,"frequency":1.03,"results":36,"cost_per_result":0.33,"amount_spent":12.02,"cpm":6.44,"link_clicks":36,"cpc":0.33,"ctr":1.93,"cost_per_msg":0,"day":"2026-11-09"},{"campaign":"[WHATS-ENGJ]-14/12","reach":3014,"impressions":3294,"frequency":1.09,"results":0,"cost_per_result":0,"amount_spent":35.05,"cpm":10.64,"link_clicks":18,"cpc":1.95,"ctr":0.55,"cost_per_msg":5.84,"day":"2026-11-09"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":2076,"impressions":2230,"frequency":1.07,"results":47,"cost_per_result":0.37,"amount_spent":17.48,"cpm":7.84,"link_clicks":47,"cpc":0.37,"ctr":2.11,"cost_per_msg":0,"day":"2026-11-10"},{"campaign":"[WHATS-ENGJ]-14/12","reach":3425,"impressions":3667,"frequency":1.07,"results":0,"cost_per_result":0,"amount_spent":36.94,"cpm":10.07,"link_clicks":12,"cpc":3.08,"ctr":0.33,"cost_per_msg":4.62,"day":"2026-11-10"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1288,"impressions":1365,"frequency":1.06,"results":30,"cost_per_result":0.5,"amount_spent":14.89,"cpm":10.91,"link_clicks":30,"cpc":0.5,"ctr":2.2,"cost_per_msg":0,"day":"2026-11-11"},{"campaign":"[WHATS-ENGJ]-14/12","reach":2192,"impressions":2520,"frequency":1.15,"results":0,"cost_per_result":0,"amount_spent":30.91,"cpm":12.27,"link_clicks":14,"cpc":2.21,"ctr":0.56,"cost_per_msg":4.42,"day":"2026-11-11"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1207,"impressions":1321,"frequency":1.09,"results":28,"cost_per_result":0.49,"amount_spent":13.68,"cpm":10.36,"link_clicks":28,"cpc":0.49,"ctr":2.12,"cost_per_msg":0,"day":"2026-11-12"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1245,"impressions":1485,"frequency":1.19,"results":0,"cost_per_result":0,"amount_spent":20.82,"cpm":14.02,"link_clicks":10,"cpc":2.08,"ctr":0.67,"cost_per_msg":3.47,"day":"2026-11-12"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1728,"impressions":1808,"frequency":1.05,"results":58,"cost_per_result":0.29,"amount_spent":16.71,"cpm":9.24,"link_clicks":58,"cpc":0.29,"ctr":3.21,"cost_per_msg":0,"day":"2026-11-13"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1442,"impressions":1744,"frequency":1.21,"results":0,"cost_per_result":0,"amount_spent":30.53,"cpm":17.51,"link_clicks":12,"cpc":2.54,"ctr":0.69,"cost_per_msg":7.63,"day":"2026-11-13"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1267,"impressions":1348,"frequency":1.06,"results":51,"cost_per_result":0.24,"amount_spent":12.16,"cpm":9.02,"link_clicks":51,"cpc":0.24,"ctr":3.78,"cost_per_msg":0,"day":"2026-11-14"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1357,"impressions":1572,"frequency":1.16,"results":0,"cost_per_result":0,"amount_spent":28.58,"cpm":18.18,"link_clicks":20,"cpc":1.43,"ctr":1.27,"cost_per_msg":4.76,"day":"2026-11-14"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1965,"impressions":2030,"frequency":1.03,"results":53,"cost_per_result":0.33,"amount_spent":17.58,"cpm":8.66,"link_clicks":53,"cpc":0.33,"ctr":2.61,"cost_per_msg":0,"day":"2026-11-15"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1438,"impressions":1688,"frequency":1.17,"results":0,"cost_per_result":0,"amount_spent":28.38,"cpm":16.81,"link_clicks":7,"cpc":4.05,"ctr":0.41,"cost_per_msg":9.46,"day":"2026-11-15"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1372,"impressions":1431,"frequency":1.04,"results":29,"cost_per_result":0.41,"amount_spent":11.95,"cpm":8.35,"link_clicks":29,"cpc":0.41,"ctr":2.03,"cost_per_msg":0,"day":"2026-11-16"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1737,"impressions":1980,"frequency":1.14,"results":0,"cost_per_result":0,"amount_spent":40.16,"cpm":20.28,"link_clicks":8,"cpc":5.02,"ctr":0.4,"cost_per_msg":13.39,"day":"2026-11-16"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1677,"impressions":1734,"frequency":1.03,"results":54,"cost_per_result":0.33,"amount_spent":17.94,"cpm":10.35,"link_clicks":54,"cpc":0.33,"ctr":3.11,"cost_per_msg":0,"day":"2026-11-17"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1333,"impressions":1554,"frequency":1.17,"results":0,"cost_per_result":0,"amount_spent":29.68,"cpm":19.1,"link_clicks":15,"cpc":1.98,"ctr":0.97,"cost_per_msg":9.89,"day":"2026-11-17"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1516,"impressions":1576,"frequency":1.04,"results":35,"cost_per_result":0.46,"amount_spent":16.1,"cpm":10.22,"link_clicks":35,"cpc":0.46,"ctr":2.22,"cost_per_msg":0,"day":"2026-11-18"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1173,"impressions":1295,"frequency":1.1,"results":0,"cost_per_result":0,"amount_spent":30.42,"cpm":23.49,"link_clicks":7,"cpc":4.35,"ctr":0.54,"cost_per_msg":6.08,"day":"2026-11-18"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1311,"impressions":1362,"frequency":1.04,"results":37,"cost_per_result":0.32,"amount_spent":11.96,"cpm":8.78,"link_clicks":37,"cpc":0.32,"ctr":2.72,"cost_per_msg":0,"day":"2026-11-19"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1159,"impressions":1359,"frequency":1.17,"results":0,"cost_per_result":0,"amount_spent":26.87,"cpm":19.77,"link_clicks":10,"cpc":2.69,"ctr":0.74,"cost_per_msg":13.44,"day":"2026-11-19"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1847,"impressions":1872,"frequency":1.01,"results":53,"cost_per_result":0.3,"amount_spent":16.1,"cpm":8.6,"link_clicks":53,"cpc":0.3,"ctr":2.83,"cost_per_msg":0,"day":"2026-11-20"},{"campaign":"[WHATS-ENGJ]-14/12","reach":846,"impressions":1006,"frequency":1.19,"results":0,"cost_per_result":0,"amount_spent":22.84,"cpm":22.7,"link_clicks":8,"cpc":2.86,"ctr":0.8,"cost_per_msg":7.61,"day":"2026-11-20"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1320,"impressions":1351,"frequency":1.02,"results":32,"cost_per_result":0.41,"amount_spent":13.24,"cpm":9.8,"link_clicks":32,"cpc":0.41,"ctr":2.37,"cost_per_msg":0,"day":"2026-11-21"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1028,"impressions":1222,"frequency":1.19,"results":0,"cost_per_result":0,"amount_spent":31.37,"cpm":25.67,"link_clicks":6,"cpc":5.23,"ctr":0.49,"cost_per_msg":31.37,"day":"2026-11-21"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":2077,"impressions":2205,"frequency":1.06,"results":60,"cost_per_result":0.32,"amount_spent":19.15,"cpm":8.68,"link_clicks":60,"cpc":0.32,"ctr":2.72,"cost_per_msg":0,"day":"2026-11-22"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1212,"impressions":1395,"frequency":1.15,"results":0,"cost_per_result":0,"amount_spent":31.77,"cpm":22.77,"link_clicks":19,"cpc":1.67,"ctr":1.36,"cost_per_msg":7.94,"day":"2026-11-22"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":2379,"impressions":2531,"frequency":1.06,"results":56,"cost_per_result":0.29,"amount_spent":16.26,"cpm":6.42,"link_clicks":56,"cpc":0.29,"ctr":2.21,"cost_per_msg":0,"day":"2026-11-23"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1362,"impressions":1613,"frequency":1.18,"results":0,"cost_per_result":0,"amount_spent":42.86,"cpm":26.57,"link_clicks":26,"cpc":1.65,"ctr":1.61,"cost_per_msg":3.57,"day":"2026-11-23"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1497,"impressions":1542,"frequency":1.03,"results":48,"cost_per_result":0.26,"amount_spent":12.46,"cpm":8.08,"link_clicks":48,"cpc":0.26,"ctr":3.11,"cost_per_msg":0,"day":"2026-11-24"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1184,"impressions":1426,"frequency":1.2,"results":0,"cost_per_result":0,"amount_spent":34.05,"cpm":23.88,"link_clicks":10,"cpc":3.41,"ctr":0.7,"cost_per_msg":4.86,"day":"2026-11-24"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1972,"impressions":1972,"frequency":1,"results":41,"cost_per_result":0.41,"amount_spent":16.64,"cpm":8.44,"link_clicks":41,"cpc":0.41,"ctr":2.08,"cost_per_msg":0,"day":"2026-11-25"},{"campaign":"[WHATS-ENGJ]-14/12","reach":699,"impressions":838,"frequency":1.2,"results":0,"cost_per_result":0,"amount_spent":29.51,"cpm":35.21,"link_clicks":9,"cpc":3.28,"ctr":1.07,"cost_per_msg":9.84,"day":"2026-11-25"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1673,"impressions":1738,"frequency":1.04,"results":57,"cost_per_result":0.26,"amount_spent":14.79,"cpm":8.51,"link_clicks":57,"cpc":0.26,"ctr":3.28,"cost_per_msg":0,"day":"2026-11-26"},{"campaign":"[WHATS-ENGJ]-14/12","reach":852,"impressions":995,"frequency":1.17,"results":0,"cost_per_result":0,"amount_spent":26.58,"cpm":26.71,"link_clicks":9,"cpc":2.95,"ctr":0.9,"cost_per_msg":5.32,"day":"2026-11-26"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1136,"impressions":1157,"frequency":1.02,"results":29,"cost_per_result":0.37,"amount_spent":10.84,"cpm":9.37,"link_clicks":29,"cpc":0.37,"ctr":2.51,"cost_per_msg":0,"day":"2026-11-27"},{"campaign":"[WHATS-ENGJ]-14/12","reach":675,"impressions":780,"frequency":1.16,"results":0,"cost_per_result":0,"amount_spent":22.57,"cpm":28.94,"link_clicks":4,"cpc":5.64,"ctr":0.51,"cost_per_msg":5.64,"day":"2026-11-27"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1322,"impressions":1375,"frequency":1.04,"results":36,"cost_per_result":0.41,"amount_spent":14.75,"cpm":10.73,"link_clicks":36,"cpc":0.41,"ctr":2.62,"cost_per_msg":0,"day":"2026-11-28"},{"campaign":"[WHATS-ENGJ]-14/12","reach":809,"impressions":927,"frequency":1.15,"results":0,"cost_per_result":0,"amount_spent":22.44,"cpm":24.21,"link_clicks":5,"cpc":4.49,"ctr":0.54,"cost_per_msg":0,"day":"2026-11-28"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1763,"impressions":1842,"frequency":1.04,"results":56,"cost_per_result":0.36,"amount_spent":19.89,"cpm":10.8,"link_clicks":56,"cpc":0.36,"ctr":3.04,"cost_per_msg":0,"day":"2026-11-29"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1209,"impressions":1418,"frequency":1.17,"results":0,"cost_per_result":0,"amount_spent":33.79,"cpm":23.83,"link_clicks":7,"cpc":4.83,"ctr":0.49,"cost_per_msg":16.9,"day":"2026-11-29"},{"campaign":"[TRAFEGO-SEGUIDORES]-14/12","reach":1982,"impressions":2092,"frequency":1.06,"results":58,"cost_per_result":0.28,"amount_spent":16.05,"cpm":7.67,"link_clicks":58,"cpc":0.28,"ctr":2.77,"cost_per_msg":0,"day":"2026-11-30"},{"campaign":"[WHATS-ENGJ]-14/12","reach":1400,"impressions":1652,"frequency":1.18,"results":0,"cost_per_result":0,"amount_spent":36.41,"cpm":22.04,"link_clicks":5,"cpc":7.28,"ctr":0.3,"cost_per_msg":36.41,"day":"2026-11-30"}];
+
+const CAMP_LABELS={
+  "[TRAFEGO-SEGUIDORES]-14/12":"Trafego Seguidores",
+  "[WHATS-ENGJ]-14/12":"WhatsApp Engajamento"
+};
+const C1="[TRAFEGO-SEGUIDORES]-14/12",C2="[WHATS-ENGJ]-14/12";
+
+function getCS(){
+  const s=getComputedStyle(document.getElementById("app"));
+  return{
+    s1:s.getPropertyValue("--series-1").trim(),
+    s2:s.getPropertyValue("--series-2").trim(),
+    s1w:s.getPropertyValue("--series-1-wash").trim(),
+    s2w:s.getPropertyValue("--series-2-wash").trim(),
+    grid:s.getPropertyValue("--grid").trim(),
+    baseline:s.getPropertyValue("--baseline").trim(),
+    text1:s.getPropertyValue("--text-primary").trim(),
+    text2:s.getPropertyValue("--text-secondary").trim(),
+    surface:s.getPropertyValue("--surface-1").trim()
+  };
+}
+
+const days=[...new Set(DATA.map(d=>d.day))].sort();
+function byDay(camp){return days.map(d=>DATA.find(r=>r.day===d&&r.campaign===camp))}
+const d1=byDay(C1),d2=byDay(C2);
+
+function sum(arr,k){return arr.reduce((a,r)=>a+(r?r[k]:0),0)}
+function avg(arr,k){const v=arr.filter(r=>r&&r[k]>0);return v.length?v.reduce((a,r)=>a+r[k],0)/v.length:0}
+
+const totals={
+  spent:sum(d1,"amount_spent")+sum(d2,"amount_spent"),
+  reach:sum(d1,"reach")+sum(d2,"reach"),
+  impressions:sum(d1,"impressions")+sum(d2,"impressions"),
+  clicks:sum(d1,"link_clicks")+sum(d2,"link_clicks"),
+  results:sum(d1,"results")+sum(d2,"results")
+};
+totals.cpc=totals.clicks?totals.spent/totals.clicks:0;
+totals.ctr=totals.impressions?(totals.clicks/totals.impressions)*100:0;
+totals.cpm=totals.impressions?(totals.spent/totals.impressions)*1000:0;
+
+function fmt(n,d=2){return n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fmtI(n){return n.toLocaleString("pt-BR",{maximumFractionDigits:0})}
+function fmtR(n){return"R$ "+fmt(n)}
+function fmtDay(d){const p=d.split("-");return p[2]+"/"+p[1]}
+
+// KPIs
+document.getElementById("kpis").innerHTML=[
+  {l:"Gasto total",v:fmtR(totals.spent),s:"30 dias"},
+  {l:"Alcance",v:fmtI(totals.reach),s:"pessoas"},
+  {l:"Impressoes",v:fmtI(totals.impressions),s:"vezes exibido"},
+  {l:"Cliques no link",v:fmtI(totals.clicks),s:"total"},
+  {l:"CPC medio",v:fmtR(totals.cpc),s:"custo por clique"},
+  {l:"CTR medio",v:fmt(totals.ctr)+"%",s:"taxa de cliques"},
+  {l:"CPM medio",v:fmtR(totals.cpm),s:"custo por mil"},
+  {l:"Resultados",v:fmtI(totals.results),s:"seguidores (trafego)"}
+].map(k=>`<div class="stat-tile"><div class="label">${k.l}</div><div class="value">${k.v}</div><div class="sub">${k.s}</div></div>`).join("");
+
+// Campaign cards
+function campSummary(arr,name,color){
+  const sp=sum(arr,"amount_spent"),re=sum(arr,"reach"),im=sum(arr,"impressions"),
+        cl=sum(arr,"link_clicks"),res=sum(arr,"results");
+  const cpc=cl?sp/cl:0,ctr=im?(cl/im)*100:0,cpm=im?(sp/im)*1000:0,freq=re?im/re:0;
+  const avgMsg=avg(arr,"cost_per_msg");
+  let metrics=`
+    <div class="metric"><div class="m-label">Gasto</div><div class="m-value">${fmtR(sp)}</div></div>
+    <div class="metric"><div class="m-label">Alcance</div><div class="m-value">${fmtI(re)}</div></div>
+    <div class="metric"><div class="m-label">Impressoes</div><div class="m-value">${fmtI(im)}</div></div>
+    <div class="metric"><div class="m-label">Cliques</div><div class="m-value">${fmtI(cl)}</div></div>
+    <div class="metric"><div class="m-label">CPC</div><div class="m-value">${fmtR(cpc)}</div></div>
+    <div class="metric"><div class="m-label">CTR</div><div class="m-value">${fmt(ctr)}%</div></div>
+    <div class="metric"><div class="m-label">CPM</div><div class="m-value">${fmtR(cpm)}</div></div>
+    <div class="metric"><div class="m-label">Frequencia</div><div class="m-value">${fmt(freq)}</div></div>`;
+  if(avgMsg>0) metrics+=`<div class="metric"><div class="m-label">Custo/Msg</div><div class="m-value">${fmtR(avgMsg)}</div><div class="m-sub">media</div></div>`;
+  else metrics+=`<div class="metric"><div class="m-label">Resultados</div><div class="m-value">${fmtI(res)}</div><div class="m-sub">seguidores</div></div>`;
+  return`<div class="camp-card"><div class="camp-name"><span class="dot" style="background:${color}"></span>${CAMP_LABELS[name]}</div><div class="metrics">${metrics}</div></div>`;
+}
+document.getElementById("campCards").innerHTML=campSummary(d1,C1,"var(--series-1)")+campSummary(d2,C2,"var(--series-2)");
+
+// Insights
+const trafSpent=sum(d1,"amount_spent"),whatsSpent=sum(d2,"amount_spent");
+const trafCPC=sum(d1,"link_clicks")?trafSpent/sum(d1,"link_clicks"):0;
+const whatsCPC=sum(d2,"link_clicks")?whatsSpent/sum(d2,"link_clicks"):0;
+const bestDay=d1.reduce((best,r)=>r&&r.ctr>best.ctr?r:best,{ctr:0});
+const worstCPM=d2.reduce((w,r)=>r&&r.cpm>w.cpm?r:w,{cpm:0});
+
+document.getElementById("insights").innerHTML=`<h3>Destaques do mes</h3><ul>
+  <li><strong>Trafego Seguidores</strong> foi a campanha mais eficiente: CPC medio de <strong>${fmtR(trafCPC)}</strong> contra <strong>${fmtR(whatsCPC)}</strong> do WhatsApp — ${fmt((whatsCPC/trafCPC-1)*100,0)}% mais barato por clique.</li>
+  <li>A campanha de trafego gerou <strong>${fmtI(sum(d1,"results"))} resultados</strong> (seguidores) com apenas <strong>${fmtR(trafSpent)}</strong> de investimento (${fmt(trafSpent/totals.spent*100,0)}% do orcamento).</li>
+  <li>O <strong>WhatsApp</strong> consumiu <strong>${fmtR(whatsSpent)}</strong> (${fmt(whatsSpent/totals.spent*100,0)}% do orcamento) com CTR medio de apenas <strong>${fmt(sum(d2,"link_clicks")/sum(d2,"impressions")*100)}%</strong>.</li>
+  <li>Melhor CTR do mes: <strong>${fmt(bestDay.ctr)}%</strong> em ${fmtDay(bestDay.day)} (Trafego Seguidores).</li>
+  <li>CPM do WhatsApp subiu ao longo do mes, chegando a <strong>${fmtR(worstCPM.cpm)}</strong> em ${fmtDay(worstCPM.day)} — sinal de fadiga de publico ou saturacao.</li>
+</ul>`;
+
+// Charts (Canvas-based)
+function drawLineChart(canvasId,legendId,tableId,metric,prefix,decimals){
+  const canvas=document.getElementById(canvasId);
+  const ctx=canvas.getContext("2d");
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.parentElement.getBoundingClientRect();
+  const W=rect.width,H=220;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  canvas.style.width=W+"px";canvas.style.height=H+"px";
+  ctx.scale(dpr,dpr);
+
+  const cs=getCS();
+  const pad={t:12,r:16,b:32,l:52};
+  const pW=W-pad.l-pad.r,pH=H-pad.t-pad.b;
+
+  const v1=days.map((_,i)=>d1[i]?d1[i][metric]:0);
+  const v2=days.map((_,i)=>d2[i]?d2[i][metric]:0);
+  const allV=[...v1,...v2];
+  const maxV=Math.max(...allV)*1.1||1;
+  const minV=0;
+
+  function x(i){return pad.l+(i/(days.length-1))*pW}
+  function y(v){return pad.t+pH-(v-minV)/(maxV-minV)*pH}
+
+  // Grid
+  const ticks=5;
+  ctx.strokeStyle=cs.grid;ctx.lineWidth=1;
+  ctx.fillStyle=cs.text2;ctx.font="10px system-ui";ctx.textAlign="right";
+  for(let i=0;i<=ticks;i++){
+    const val=minV+(maxV-minV)*(i/ticks);
+    const yy=y(val);
+    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();
+    let label=prefix?prefix+fmt(val,decimals):fmt(val,decimals);
+    if(val>=1000)label=prefix?(prefix+fmt(val/1000,1)+"K"):fmt(val/1000,1)+"K";
+    ctx.fillText(label,pad.l-6,yy+3);
+  }
+
+  // Baseline
+  ctx.strokeStyle=cs.baseline;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,y(0));ctx.lineTo(W-pad.r,y(0));ctx.stroke();
+
+  // X labels
+  ctx.fillStyle=cs.text2;ctx.font="10px system-ui";ctx.textAlign="center";
+  const step=Math.ceil(days.length/8);
+  days.forEach((d,i)=>{if(i%step===0)ctx.fillText(fmtDay(d),x(i),H-6)});
+
+  // Area fills
+  function drawArea(vals,color){
+    ctx.beginPath();ctx.moveTo(x(0),y(0));
+    vals.forEach((v,i)=>ctx.lineTo(x(i),y(v)));
+    ctx.lineTo(x(vals.length-1),y(0));ctx.closePath();
+    ctx.fillStyle=color;ctx.fill();
+  }
+  drawArea(v1,cs.s1w);drawArea(v2,cs.s2w);
+
+  // Lines
+  function drawLine(vals,color){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";
+    vals.forEach((v,i)=>{i===0?ctx.moveTo(x(i),y(v)):ctx.lineTo(x(i),y(v))});
+    ctx.stroke();
+  }
+  drawLine(v1,cs.s1);drawLine(v2,cs.s2);
+
+  // End dots with surface ring
+  [v1,v2].forEach((vals,si)=>{
+    const last=vals.length-1;
+    const color=si===0?cs.s1:cs.s2;
+    ctx.beginPath();ctx.arc(x(last),y(vals[last]),6,0,Math.PI*2);
+    ctx.fillStyle=cs.surface;ctx.fill();
+    ctx.beginPath();ctx.arc(x(last),y(vals[last]),4,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();
+  });
+
+  // End labels
+  ctx.font="600 10px system-ui";ctx.textAlign="left";
+  const endV1=v1[v1.length-1],endV2=v2[v2.length-1];
+  ctx.fillStyle=cs.text1;
+  const lbl1=prefix?prefix+fmt(endV1,decimals):fmt(endV1,decimals);
+  const lbl2=prefix?prefix+fmt(endV2,decimals):fmt(endV2,decimals);
+  const y1=y(endV1),y2=y(endV2);
+  if(Math.abs(y1-y2)<14){
+    ctx.fillText(lbl1,x(days.length-1)+10,Math.min(y1,y2)-2);
+    ctx.fillText(lbl2,x(days.length-1)+10,Math.max(y1,y2)+12);
+  }else{
+    ctx.fillText(lbl1,x(days.length-1)+10,y1+3);
+    ctx.fillText(lbl2,x(days.length-1)+10,y2+3);
+  }
+
+  // Legend
+  document.getElementById(legendId).innerHTML=`
+    <div class="legend-item"><span class="swatch" style="background:${cs.s1}"></span>${CAMP_LABELS[C1]}</div>
+    <div class="legend-item"><span class="swatch" style="background:${cs.s2}"></span>${CAMP_LABELS[C2]}</div>`;
+
+  // Tooltip interaction
+  const tooltip=document.getElementById("tooltip");
+  canvas.addEventListener("pointermove",e=>{
+    const br=canvas.getBoundingClientRect();
+    const mx=e.clientX-br.left;
+    let closest=0,closestDist=Infinity;
+    days.forEach((_,i)=>{const d=Math.abs(mx-x(i));if(d<closestDist){closestDist=d;closest=i}});
+    if(closestDist>40){tooltip.style.display="none";return}
+    const val1=v1[closest],val2=v2[closest];
+    const f=v=>prefix?prefix+fmt(v,decimals):fmt(v,decimals);
+    tooltip.innerHTML=`<div class="tt-date">${fmtDay(days[closest])}</div>
+      <div class="tt-row"><span class="tt-key" style="background:${cs.s1}"></span><span class="tt-label">${CAMP_LABELS[C1]}</span><span class="tt-val">${f(val1)}</span></div>
+      <div class="tt-row"><span class="tt-key" style="background:${cs.s2}"></span><span class="tt-label">${CAMP_LABELS[C2]}</span><span class="tt-val">${f(val2)}</span></div>`;
+    tooltip.style.display="block";
+    let tx=e.clientX+14,ty=e.clientY-10;
+    if(tx+260>window.innerWidth)tx=e.clientX-270;
+    tooltip.style.left=tx+"px";tooltip.style.top=ty+"px";
+
+    // Crosshair
+    drawAll();
+    ctx.save();ctx.strokeStyle=cs.baseline;ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(x(closest),pad.t);ctx.lineTo(x(closest),H-pad.b);ctx.stroke();
+    ctx.restore();
+    // Highlight dots
+    [v1,v2].forEach((vals,si)=>{
+      const color=si===0?cs.s1:cs.s2;
+      ctx.beginPath();ctx.arc(x(closest),y(vals[closest]),6,0,Math.PI*2);
+      ctx.fillStyle=cs.surface;ctx.fill();
+      ctx.beginPath();ctx.arc(x(closest),y(vals[closest]),4,0,Math.PI*2);
+      ctx.fillStyle=color;ctx.fill();
+    });
+  });
+  canvas.addEventListener("pointerleave",()=>{tooltip.style.display="none";drawAll()});
+
+  function drawAll(){
+    ctx.clearRect(0,0,W,H);
+    // Redraw grid
+    ctx.strokeStyle=cs.grid;ctx.lineWidth=1;
+    ctx.fillStyle=cs.text2;ctx.font="10px system-ui";ctx.textAlign="right";
+    for(let i=0;i<=ticks;i++){
+      const val=minV+(maxV-minV)*(i/ticks);
+      const yy=y(val);
+      ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();
+      let label=prefix?prefix+fmt(val,decimals):fmt(val,decimals);
+      if(val>=1000)label=prefix?(prefix+fmt(val/1000,1)+"K"):fmt(val/1000,1)+"K";
+      ctx.fillText(label,pad.l-6,yy+3);
+    }
+    ctx.strokeStyle=cs.baseline;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad.l,y(0));ctx.lineTo(W-pad.r,y(0));ctx.stroke();
+    ctx.fillStyle=cs.text2;ctx.font="10px system-ui";ctx.textAlign="center";
+    days.forEach((d,i)=>{if(i%step===0)ctx.fillText(fmtDay(d),x(i),H-6)});
+    drawArea(v1,cs.s1w);drawArea(v2,cs.s2w);
+    drawLine(v1,cs.s1);drawLine(v2,cs.s2);
+    [v1,v2].forEach((vals,si)=>{
+      const last=vals.length-1;const color=si===0?cs.s1:cs.s2;
+      ctx.beginPath();ctx.arc(x(last),y(vals[last]),6,0,Math.PI*2);ctx.fillStyle=cs.surface;ctx.fill();
+      ctx.beginPath();ctx.arc(x(last),y(vals[last]),4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    });
+    ctx.font="600 10px system-ui";ctx.textAlign="left";ctx.fillStyle=cs.text1;
+    if(Math.abs(y1-y2)<14){
+      ctx.fillText(lbl1,x(days.length-1)+10,Math.min(y1,y2)-2);
+      ctx.fillText(lbl2,x(days.length-1)+10,Math.max(y1,y2)+12);
+    }else{
+      ctx.fillText(lbl1,x(days.length-1)+10,y1+3);
+      ctx.fillText(lbl2,x(days.length-1)+10,y2+3);
+    }
+  }
+
+  // Table view
+  const tbl=document.getElementById(tableId);
+  let html=`<div class="table-view-wrap"><table><thead><tr><th>Dia</th><th>${CAMP_LABELS[C1]}</th><th>${CAMP_LABELS[C2]}</th></tr></thead><tbody>`;
+  days.forEach((_,i)=>{
+    const f=v=>prefix?prefix+fmt(v,decimals):fmt(v,decimals);
+    html+=`<tr><td>${fmtDay(days[i])}</td><td>${f(v1[i])}</td><td>${f(v2[i])}</td></tr>`;
+  });
+  html+="</tbody></table></div>";
+  tbl.innerHTML=html;
+}
+
+function toggleTable(id){
+  document.getElementById(id).classList.toggle("show");
+}
+
+function renderCharts(){
+  drawLineChart("chart1","legend1","tbl1","amount_spent","R$ ",2);
+  drawLineChart("chart2","legend2","tbl2","reach","",0);
+  drawLineChart("chart3","legend3","tbl3","cpc","R$ ",2);
+  drawLineChart("chart4","legend4","tbl4","ctr","",2);
+  drawLineChart("chart5","legend5","tbl5","cpm","R$ ",2);
+  drawLineChart("chart6","legend6","tbl6","link_clicks","",0);
+}
+
+// Full table
+function renderFullTable(){
+  let html=`<table><thead><tr><th>Dia</th><th>Campanha</th><th>Alcance</th><th>Impressoes</th><th>Freq.</th><th>Cliques</th><th>CPC</th><th>CTR</th><th>CPM</th><th>Gasto</th></tr></thead><tbody>`;
+  DATA.forEach(r=>{
+    html+=`<tr><td>${fmtDay(r.day)}</td><td>${CAMP_LABELS[r.campaign]||r.campaign}</td><td>${fmtI(r.reach)}</td><td>${fmtI(r.impressions)}</td><td>${fmt(r.frequency)}</td><td>${fmtI(r.link_clicks)}</td><td>${fmtR(r.cpc)}</td><td>${fmt(r.ctr)}%</td><td>${fmtR(r.cpm)}</td><td>${fmtR(r.amount_spent)}</td></tr>`;
+  });
+  html+="</tbody></table>";
+  document.getElementById("fullTable").innerHTML=`<div class="full-table-wrap">${html}</div>`;
+}
+
+// Theme toggle
+function toggleTheme(){
+  const root=document.documentElement;
+  const current=root.getAttribute("data-theme");
+  const next=current==="dark"?"light":"dark";
+  root.setAttribute("data-theme",next);
+  document.querySelector(".theme-toggle").textContent=next==="dark"?"Modo claro":"Modo escuro";
+  renderCharts();
+}
+
+// Init
+renderCharts();
+renderFullTable();
+window.addEventListener("resize",renderCharts);
+</script>
+</body>
+</html>
