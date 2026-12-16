@@ -330,14 +330,35 @@ body{margin:0;min-height:100vh}
 .ctr-box.warning .ctr-box-val{color:#d49b00}
 .ctr-box.bad .ctr-box-val{color:#dc3c3d}
 .ctr-box-note{font-size:10px;color:var(--text-secondary);margin-top:3px;font-weight:500}
-.imp-list{list-style:none;padding:0 0 0 12px;display:grid;gap:0}
-.imp-list li{font-size:13px;color:var(--text-secondary);padding:12px 0;border-bottom:1px solid var(--grid);line-height:1.7;display:flex;gap:12px;align-items:flex-start;transition:background 0.2s}
-.imp-list li:hover{background:var(--series-2-wash);border-radius:8px;padding-left:8px}
-.imp-list li:last-child{border-bottom:none;padding-bottom:0}
-.imp-list li::before{content:"";flex-shrink:0;width:8px;height:8px;border-radius:2px;background:var(--accent-gradient-2);margin-top:7px;transform:rotate(45deg)}
-.imp-list li strong{color:var(--text-primary);font-weight:700}
-.imp-list li .alert{color:#dc3c3d;font-weight:700}
-.imp-list li .ok{color:#0aac23;font-weight:700}
+.imp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 12px}
+.imp-card{
+  background:var(--surface-page);
+  border-radius:14px;
+  padding:20px;
+  border:1px solid var(--border);
+  transition:all 0.3s;
+}
+.imp-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.imp-card-title{font-size:14px;font-weight:800;color:var(--text-primary);margin-bottom:10px;display:flex;align-items:center;gap:8px;letter-spacing:-0.01em}
+.imp-card-title .imp-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0;transform:rotate(45deg)}
+.imp-card-title .imp-dot.red{background:#dc3c3d}
+.imp-card-title .imp-dot.green{background:#0aac23}
+.imp-card-title .imp-dot.yellow{background:#d49b00}
+.imp-card-data{font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:12px}
+.imp-card-data .alert{color:#dc3c3d;font-weight:700}
+.imp-card-data .ok{color:#0aac23;font-weight:700}
+.imp-card-data strong{color:var(--text-primary);font-weight:700}
+.imp-rec{
+  background:rgba(244,114,48,0.06);
+  border:1px solid rgba(244,114,48,0.12);
+  border-radius:8px;
+  padding:10px 12px;
+  font-size:12px;
+  color:var(--text-secondary);
+  line-height:1.6;
+}
+.imp-rec strong{color:var(--series-2);font-weight:700}
+.imp-card-full{grid-column:1/-1}
 
 /* FOOTER */
 .footer{
@@ -709,38 +730,60 @@ function renderImprovements(){
   html+=`<div class="ctr-box ${ctrWhats>=1?"warning":"bad"}"><div class="ctr-box-label">CTR WhatsApp (atual)</div><div class="ctr-box-val">${fmt(ctrWhats)}%</div><div class="ctr-box-note">${ctrWhats<1?"Abaixo do ideal — critico":"Dentro do ideal"}</div></div>`;
   html+=`</div>`;
 
-  // Improvement points
-  html+=`<ul class="imp-list">`;
-
-  // 1. Creative saturation — WhatsApp
-  html+=`<li><strong>Criativo saturado no WhatsApp:</strong> O CPM subiu <span class="alert">${fmt((cpmW4/cpmW1-1)*100,0)}%</span> da 1a para a ultima semana (de ${fmtR(cpmW1)} para ${fmtR(cpmW4)}). Isso indica que o publico ja viu o anuncio muitas vezes e o algoritmo precisa pagar mais para exibir. <strong>Recomendacao:</strong> trocar criativos (imagem, copy e CTA) a cada 7-10 dias.</li>`;
-
-  // 2. CPC rising on WhatsApp
-  html+=`<li><strong>CPC do WhatsApp em alta:</strong> O custo por clique subiu de <strong>${fmtR(cpcW1)}</strong> na 1a semana para <span class="alert">${fmtR(cpcW4)}</span> na ultima, chegando a <span class="alert">${fmtR(cpcMaxW)}</span> em ${fmtDay(cpcMaxDay.day)}. Com o criativo saturado, menos pessoas clicam e cada clique fica mais caro.</li>`;
-
-  // 3. CTR WhatsApp below ideal
-  html+=`<li><strong>CTR do WhatsApp abaixo do ideal:</strong> A media ficou em <span class="alert">${fmt(ctrWhats)}%</span>, bem abaixo do minimo recomendado de 1%. Na ultima semana caiu para <span class="alert">${fmt(ctrW4)}%</span>. <strong>Recomendacao:</strong> testar novos angulos de comunicacao, publico mais segmentado e formatos diferentes (video, carrossel).</li>`;
-
-  // 4. Audience shrinking
-  html+=`<li><strong>Alcance do WhatsApp encolhendo:</strong> Na 1a semana o alcance total foi de <strong>${fmtI(reachW1)}</strong> pessoas, e na ultima caiu para <strong>${fmtI(reachW4)}</strong> — queda de <span class="alert">${fmt((1-reachW4/reachW1)*100,0)}%</span>. O publico disponivel esta se esgotando. <strong>Recomendacao:</strong> expandir o publico-alvo ou criar lookalike audiences.</li>`;
-
-  // 5. Traffic campaign doing well
-  html+=`<li><strong>Trafego Seguidores com bom desempenho:</strong> CTR medio de <span class="ok">${fmt(ctrTraf)}%</span> (acima do ideal) e CPC baixo de <span class="ok">${fmtR(avg(d1,"cpc"))}</span>. Esta campanha esta saudavel, mas vale monitorar — manter rotacao de criativos para evitar a mesma saturacao.</li>`;
-
-  // 6. Budget distribution recommendation
-  const whatsPercent=wS/T.spent*100;
-  html+=`<li><strong>Distribuicao de orcamento:</strong> O WhatsApp consome <strong>${fmt(whatsPercent,0)}%</strong> do investimento mas tem CTR ${fmt(ctrTraf/ctrWhats,1)}x menor que o Trafego. <strong>Recomendacao:</strong> antes de aumentar investimento no WhatsApp, otimizar o criativo e o publico para reduzir o custo por conversa.</li>`;
-
-  // 7. Cost per message rising
+  // Improvement cards
   const msgW1=wk1_w.filter(r=>r&&r.cost_per_msg>0);
   const msgW4=wk4_w.filter(r=>r&&r.cost_per_msg>0);
   const avgMsgW1=msgW1.length?msgW1.reduce((s,r)=>s+r.cost_per_msg,0)/msgW1.length:0;
   const avgMsgW4=msgW4.length?msgW4.reduce((s,r)=>s+r.cost_per_msg,0)/msgW4.length:0;
+  const whatsPercent=wS/T.spent*100;
+
+  html+=`<div class="imp-grid">`;
+
+  html+=`<div class="imp-card">
+    <div class="imp-card-title"><span class="imp-dot red"></span>Criativo saturado no WhatsApp</div>
+    <div class="imp-card-data">O CPM subiu <span class="alert">${fmt((cpmW4/cpmW1-1)*100,0)}%</span> da 1a para a ultima semana.<br>De <strong>${fmtR(cpmW1)}</strong> para <strong>${fmtR(cpmW4)}</strong>.<br>O publico ja viu o anuncio muitas vezes e o algoritmo precisa pagar mais para exibir.</div>
+    <div class="imp-rec"><strong>Recomendacao:</strong> Trocar criativos (imagem, copy e CTA) a cada 7-10 dias.</div>
+  </div>`;
+
+  html+=`<div class="imp-card">
+    <div class="imp-card-title"><span class="imp-dot red"></span>CPC do WhatsApp em alta</div>
+    <div class="imp-card-data">O custo por clique subiu de <strong>${fmtR(cpcW1)}</strong> para <span class="alert">${fmtR(cpcW4)}</span> na ultima semana.<br>Pico: <span class="alert">${fmtR(cpcMaxW)}</span> em ${fmtDay(cpcMaxDay.day)}.<br>Com o criativo saturado, menos pessoas clicam e cada clique fica mais caro.</div>
+    <div class="imp-rec"><strong>Recomendacao:</strong> Renovar criativos para recuperar a taxa de cliques e reduzir o CPC.</div>
+  </div>`;
+
+  html+=`<div class="imp-card">
+    <div class="imp-card-title"><span class="imp-dot red"></span>CTR do WhatsApp abaixo do ideal</div>
+    <div class="imp-card-data">Media: <span class="alert">${fmt(ctrWhats)}%</span> — bem abaixo do minimo recomendado de 1%.<br>Na ultima semana caiu para <span class="alert">${fmt(ctrW4)}%</span>.</div>
+    <div class="imp-rec"><strong>Recomendacao:</strong> Testar novos angulos de comunicacao, publico mais segmentado e formatos diferentes (video, carrossel).</div>
+  </div>`;
+
+  html+=`<div class="imp-card">
+    <div class="imp-card-title"><span class="imp-dot red"></span>Alcance do WhatsApp encolhendo</div>
+    <div class="imp-card-data">1a semana: <strong>${fmtI(reachW1)}</strong> pessoas.<br>Ultima semana: <strong>${fmtI(reachW4)}</strong> pessoas.<br>Queda de <span class="alert">${fmt((1-reachW4/reachW1)*100,0)}%</span> — o publico disponivel esta se esgotando.</div>
+    <div class="imp-rec"><strong>Recomendacao:</strong> Expandir o publico-alvo ou criar lookalike audiences.</div>
+  </div>`;
+
   if(avgMsgW1>0&&avgMsgW4>0){
-    html+=`<li><strong>Custo por conversa disparou:</strong> A media por conversa subiu de <strong>${fmtR(avgMsgW1)}</strong> na 1a semana para <span class="alert">${fmtR(avgMsgW4)}</span> na ultima — aumento de <span class="alert">${fmt((avgMsgW4/avgMsgW1-1)*100,0)}%</span>. Isso impacta diretamente o ROI da campanha de WhatsApp.</li>`;
+    html+=`<div class="imp-card">
+      <div class="imp-card-title"><span class="imp-dot red"></span>Custo por conversa disparou</div>
+      <div class="imp-card-data">A media subiu de <strong>${fmtR(avgMsgW1)}</strong> para <span class="alert">${fmtR(avgMsgW4)}</span> na ultima semana.<br>Aumento de <span class="alert">${fmt((avgMsgW4/avgMsgW1-1)*100,0)}%</span>.<br>Isso impacta diretamente o ROI da campanha de WhatsApp.</div>
+      <div class="imp-rec"><strong>Recomendacao:</strong> Otimizar criativo e segmentacao antes de escalar investimento.</div>
+    </div>`;
   }
 
-  html+=`</ul>`;
+  html+=`<div class="imp-card">
+    <div class="imp-card-title"><span class="imp-dot yellow"></span>Distribuicao de orcamento</div>
+    <div class="imp-card-data">O WhatsApp consome <strong>${fmt(whatsPercent,0)}%</strong> do investimento total.<br>Porem tem CTR <strong>${fmt(ctrTraf/ctrWhats,1)}x menor</strong> que o Trafego.</div>
+    <div class="imp-rec"><strong>Recomendacao:</strong> Antes de aumentar investimento no WhatsApp, otimizar o criativo e o publico para reduzir o custo por conversa.</div>
+  </div>`;
+
+  html+=`<div class="imp-card">
+    <div class="imp-card-title"><span class="imp-dot green"></span>Trafego Seguidores com bom desempenho</div>
+    <div class="imp-card-data">CTR medio: <span class="ok">${fmt(ctrTraf)}%</span> (acima do ideal).<br>CPC baixo: <span class="ok">${fmtR(avg(d1,"cpc"))}</span>.<br>Esta campanha esta saudavel.</div>
+    <div class="imp-rec"><strong>Recomendacao:</strong> Manter rotacao de criativos para evitar a mesma saturacao do WhatsApp.</div>
+  </div>`;
+
+  html+=`</div>`;
   document.getElementById("improvements").innerHTML=html;
 }
 
