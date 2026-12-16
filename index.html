@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -376,16 +376,56 @@ body{margin:0;min-height:100vh}
   .kpi-row{grid-template-columns:repeat(2,1fr)}
   .camp-grid,.chart-grid{grid-template-columns:1fr}
   .msg-row{grid-template-columns:repeat(2,1fr)}
-  .header{padding:28px 24px 32px;margin:0 -24px 24px;border-radius:0 0 24px 24px}
+  .header{padding:28px 20px 32px;margin:0 -16px 24px;border-radius:0 0 24px 24px}
   .header h1{font-size:26px}
+  .header-deco{font-size:48px;right:20px}
+  .header-top{flex-direction:column;align-items:flex-start;gap:16px}
   .kpi .kpi-value{font-size:22px}
   .dashboard{padding:0 16px 32px}
+  .ctr-ideal{grid-template-columns:1fr}
+  .imp-grid{grid-template-columns:1fr}
+  .insights-card{padding:20px 16px}
+  .insights-card h3{font-size:16px}
+  .insight-list li{font-size:12px;padding:10px 0 10px 8px;gap:8px;line-height:1.6}
+  .improvements{padding:20px 16px}
+  .improvements h3{font-size:16px}
+  .improvements .imp-subtitle{font-size:12px;padding-left:8px}
+  .ctr-ideal{padding:0 8px}
+  .ctr-box{padding:14px 12px}
+  .ctr-box-val{font-size:20px}
+  .imp-grid{padding:0 8px}
+  .imp-card{padding:16px}
+  .imp-card-title{font-size:13px}
+  .imp-card-data{font-size:12px;line-height:1.6}
+  .imp-rec{font-size:11px;padding:8px 10px}
+  .full-tbl{padding:16px;border-radius:16px}
+  .full-tbl h3{font-size:16px}
+  .full-tbl-wrap{max-height:360px;-webkit-overflow-scrolling:touch}
+  .full-tbl th,.full-tbl td{padding:7px 8px;font-size:11px;white-space:nowrap}
+  .msg-card .msg-val{font-size:20px}
+  .msg-card .msg-label{font-size:10px}
+  .tooltip{max-width:240px;padding:10px 12px;border-radius:10px}
+  .camp-card .camp-name{font-size:16px}
+  .camp-card .m-val{font-size:16px}
 }
 @media(max-width:480px){
   .kpi-row{grid-template-columns:1fr 1fr}
-  .msg-row{grid-template-columns:1fr 1fr}
+  .msg-row{grid-template-columns:1fr}
   .camp-card .metrics-grid{grid-template-columns:1fr 1fr}
   .header h1{font-size:22px}
+  .header .period{font-size:13px}
+  .kpi .kpi-value{font-size:20px}
+  .kpi .kpi-label{font-size:11px}
+  .kpi{padding:16px 18px;border-radius:14px}
+  .msg-card{padding:16px 18px}
+  .msg-card .msg-val{font-size:22px}
+  .section-title{font-size:16px}
+  .chart-card{padding:16px 16px 14px}
+  .chart-card h3{font-size:14px}
+  .camp-header{padding:16px 18px 12px}
+  .camp-body{padding:4px 18px 18px}
+  .footer{font-size:11px}
+  .footer-line{flex-wrap:wrap;gap:4px}
 }
 </style>
 </head>
@@ -401,7 +441,7 @@ body{margin:0;min-height:100vh}
         <h1>Dr. Tiberio</h1>
         <div class="period">Relatorio <strong>Meta Ads</strong> &mdash; Novembro 2026</div>
       </div>
-      <button class="theme-btn" onclick="toggleTheme()">Modo escuro</button>
+      <button class="theme-btn" onclick="toggleTheme()">Modo claro</button>
     </div>
   </div>
 
